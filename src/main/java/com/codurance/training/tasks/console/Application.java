@@ -1,5 +1,7 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.ByDateView;
+import com.codurance.training.tasks.domain.ByDeadlineView;
 import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
@@ -7,6 +9,7 @@ import com.codurance.training.tasks.domain.DomainError;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TaskView;
 import com.codurance.training.tasks.domain.TodayView;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -24,6 +27,7 @@ public final class Application {
     }
 
     private final Projects projects;
+    private final Map<String, TaskView> views = new LinkedHashMap<>();
     private final Map<String, Command> commands = new LinkedHashMap<>();
     private final BufferedReader in;
     private final PrintWriter out;
@@ -34,7 +38,10 @@ public final class Application {
         this.in = in;
         this.out = out;
         this.printer = new ReportPrinter(out);
-        commands.put("show", arguments -> printer.print(projects.view(new ByProjectView())));
+        views.put("project", new ByProjectView());
+        views.put("date", new ByDateView());
+        views.put("deadline", new ByDeadlineView());
+        commands.put("view", this::view);
         commands.put("add", this::add);
         commands.put("check", arguments -> projects.check(new TaskId(arguments)));
         commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));
@@ -96,6 +103,16 @@ public final class Application {
         } else {
             projects.addTask(project, new Description(descriptionOrCustomId));
         }
+    }
+
+    private void view(String arguments) {
+        String[] parts = split(arguments, 2);
+        TaskView view = parts[0].equals("by") ? views.get(parts[1]) : null;
+        if (view == null) {
+            printer.printUnknownView(arguments);
+            return;
+        }
+        printer.print(projects.view(view));
     }
 
     private void deadline(String arguments) {

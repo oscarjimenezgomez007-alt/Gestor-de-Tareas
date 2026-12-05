@@ -49,7 +49,9 @@ final class ReportPrinter {
 
     void printHelp() {
         out.println("Commands:");
-        out.println("  show");
+        out.println("  view by project");
+        out.println("  view by date");
+        out.println("  view by deadline");
         out.println("  add project <project name>");
         out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");
@@ -58,6 +60,10 @@ final class ReportPrinter {
         out.println("  today");
         out.println("  deadline <task ID> <yyyy-MM-dd>");
         out.println();
+    }
+
+    void printUnknownView(String view) {
+        out.printf("I don't know what the view \"%s\" is. Use: view by project|date|deadline.%n", view);
     }
 
     void printUnknownCommand(String command) {

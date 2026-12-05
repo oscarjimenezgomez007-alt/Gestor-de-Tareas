@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.util.Comparator;
 import java.util.Optional;
 
 final class Task {
@@ -26,6 +27,30 @@ final class Task {
 
     void deadline(Day day) {
         deadline = Optional.of(day);
+    }
+
+    static Comparator<Task> byCreationDay() {
+        return (first, second) -> first.createdOn.compareTo(second.createdOn);
+    }
+
+    static Comparator<Task> byDeadlineWithUndatedLast() {
+        return (first, second) -> {
+            if (first.deadline.isPresent() && second.deadline.isPresent()) {
+                return first.deadline.get().compareTo(second.deadline.get());
+            }
+            if (first.deadline.isPresent()) {
+                return -1;
+            }
+            return second.deadline.isPresent() ? 1 : 0;
+        };
+    }
+
+    Day createdOn() {
+        return createdOn;
+    }
+
+    Optional<Day> deadline() {
+        return deadline;
     }
 
     Optional<Task> identifiedBy(TaskId candidate) {

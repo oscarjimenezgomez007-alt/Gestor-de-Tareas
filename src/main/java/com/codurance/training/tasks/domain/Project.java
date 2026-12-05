@@ -14,6 +14,10 @@ final class Project {
         tasks.add(task);
     }
 
+    void addAllTo(Tasks target) {
+        tasks.addAllTo(target);
+    }
+
     void remove(TaskId id) {
         tasks.remove(id);
     }

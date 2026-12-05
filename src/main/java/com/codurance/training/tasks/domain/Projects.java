@@ -67,6 +67,14 @@ public final class Projects {
         return new Report(groups);
     }
 
+    Tasks allTasks() {
+        Tasks all = new Tasks();
+        for (Project project : projects.values()) {
+            project.addAllTo(all);
+        }
+        return all;
+    }
+
     Report pendingDueOn(Day day) {
         List<ReportGroup> groups = new ArrayList<>();
         for (Project project : projects.values()) {

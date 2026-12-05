@@ -1,14 +1,34 @@
 package com.codurance.training.tasks.domain;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 final class Tasks {
     private final List<Task> items = new ArrayList<>();
 
     void add(Task task) {
         items.add(task);
+    }
+
+    void addAllTo(Tasks target) {
+        items.forEach(target::add);
+    }
+
+    Report groupedBy(Comparator<Task> order, Function<Task, Object> titleOf) {
+        List<Task> sorted = new ArrayList<>(items);
+        sorted.sort(order);
+        Map<String, List<TaskRecord>> grouped = new LinkedHashMap<>();
+        for (Task task : sorted) {
+            grouped.computeIfAbsent(titleOf.apply(task).toString(), title -> new ArrayList<>()).add(task.toRecord());
+        }
+        List<ReportGroup> groups = new ArrayList<>();
+        grouped.forEach((title, records) -> groups.add(new ReportGroup(title, records)));
+        return new Report(groups);
     }
 
     void remove(TaskId id) {

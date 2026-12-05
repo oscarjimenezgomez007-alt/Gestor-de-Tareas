@@ -6,6 +6,7 @@ final class Task {
     private final TaskId id;
     private final Description description;
     private boolean done;
+    private Optional<Day> deadline = Optional.empty();
 
     Task(TaskId id, Description description) {
         this.id = id;
@@ -21,11 +22,15 @@ final class Task {
         done = false;
     }
 
+    void deadline(Day day) {
+        deadline = Optional.of(day);
+    }
+
     Optional<Task> identifiedBy(TaskId candidate) {
         return id.equals(candidate) ? Optional.of(this) : Optional.<Task>empty();
     }
 
     TaskRecord toRecord() {
-        return new TaskRecord(id.toString(), description.toString(), done);
+        return new TaskRecord(id.toString(), description.toString(), done, deadline.map(Day::toString).orElse(""));
     }
 }

@@ -27,6 +27,10 @@ public final class Projects {
         taskIdentifiedBy(id).uncheck();
     }
 
+    public void deadline(TaskId id, Day day) {
+        taskIdentifiedBy(id).deadline(day);
+    }
+
     public Report byProject() {
         List<ReportGroup> groups = new ArrayList<>();
         for (Project project : projects.values()) {

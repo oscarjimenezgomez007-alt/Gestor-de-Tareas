@@ -65,6 +65,16 @@ public final class ProjectsTest {
         }
     }
 
+    @Test
+    public void assignsADeadline() {
+        projects.addProject(new ProjectName("p"));
+        projects.addTask(new ProjectName("p"), new Description("work"));
+
+        projects.deadline(new TaskId("1"), new Day("2026-12-24"));
+
+        assertEquals("2026-12-24", onlyTask().deadline());
+    }
+
     private TaskRecord onlyTask() {
         return projects.byProject().groups().get(0).tasks().get(0);
     }

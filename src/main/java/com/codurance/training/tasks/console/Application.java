@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainError;
 import com.codurance.training.tasks.domain.ProjectName;
@@ -32,6 +33,7 @@ public final class Application {
         commands.put("add", this::add);
         commands.put("check", arguments -> projects.check(new TaskId(arguments)));
         commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));
+        commands.put("deadline", this::deadline);
         commands.put("help", arguments -> printer.printHelp());
     }
 
@@ -78,6 +80,11 @@ public final class Application {
             String[] projectTask = split(parts[1], 2);
             projects.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
         }
+    }
+
+    private void deadline(String arguments) {
+        String[] parts = split(arguments, 2);
+        projects.deadline(new TaskId(parts[0]), new Day(parts[1]));
     }
 
     private static String[] split(String text, int count) {

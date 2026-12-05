@@ -17,16 +17,23 @@ final class ReportPrinter {
         for (ReportGroup group : report.groups()) {
             out.println(group.title());
             for (TaskRecord task : group.tasks()) {
-                out.printf("    [%c] %s: %s%n", task.done() ? 'x' : ' ', task.id(), task.description());
+                out.printf("    [%c] %s: %s%s%n", task.done() ? 'x' : ' ', task.id(), task.description(), deadlineSuffix(task));
             }
             out.println();
         }
+    }
+
+    private static String deadlineSuffix(TaskRecord task) {
+        return task.deadline().isEmpty() ? "" : " (deadline: " + task.deadline() + ")";
     }
 
     void print(ErrorRecord error) {
         switch (error.kind()) {
             case UNKNOWN_PROJECT:
                 out.printf("Could not find a project with the name \"%s\".%n", error.offendingValue());
+                break;
+            case INVALID_DATE:
+                out.printf("Invalid date \"%s\". Use the format yyyy-MM-dd.%n", error.offendingValue());
                 break;
             case UNKNOWN_TASK:
                 out.printf("Could not find a task with an ID of %s.%n", error.offendingValue());
@@ -41,6 +48,7 @@ final class ReportPrinter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  deadline <task ID> <yyyy-MM-dd>");
         out.println();
     }
 

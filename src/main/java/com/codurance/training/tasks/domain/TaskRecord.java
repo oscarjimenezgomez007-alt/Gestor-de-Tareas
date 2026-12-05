@@ -4,11 +4,13 @@ public final class TaskRecord {
     private final String id;
     private final String description;
     private final boolean done;
+    private final String deadline;
 
-    public TaskRecord(String id, String description, boolean done) {
+    public TaskRecord(String id, String description, boolean done, String deadline) {
         this.id = id;
         this.description = description;
         this.done = done;
+        this.deadline = deadline;
     }
 
     public String id() {
@@ -21,5 +23,9 @@ public final class TaskRecord {
 
     public boolean done() {
         return done;
+    }
+
+    public String deadline() {
+        return deadline;
     }
 }

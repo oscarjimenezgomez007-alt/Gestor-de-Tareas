@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -8,7 +9,12 @@ import java.util.Optional;
 
 public final class Projects {
     private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private final Clock clock;
     private long lastId = 0;
+
+    public Projects(Clock clock) {
+        this.clock = clock;
+    }
 
     public void addProject(ProjectName name) {
         projects.put(name, new Project(name));
@@ -16,7 +22,7 @@ public final class Projects {
 
     public void addTask(ProjectName projectName, Description description) {
         Project project = projectNamed(projectName);
-        project.add(new Task(nextFreeId(), description));
+        project.add(new Task(nextFreeId(), description, Day.today(clock)));
     }
 
     public void addTask(ProjectName projectName, TaskId id, Description description) {
@@ -24,7 +30,7 @@ public final class Projects {
         if (find(id).isPresent()) {
             throw new DomainError(ErrorKind.DUPLICATE_ID, id);
         }
-        project.add(new Task(id, description));
+        project.add(new Task(id, description, Day.today(clock)));
     }
 
     public void check(TaskId id) {

@@ -10,7 +10,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 public final class ProjectsTest {
-    private final Projects projects = new Projects();
+    private final Projects projects = new Projects(Clock.fixed(Instant.parse("2026-12-05T08:00:00Z"), ZoneOffset.UTC));
 
     @Test
     public void startsWithoutProjects() {

@@ -23,13 +23,14 @@ public final class Application {
         void execute(String arguments);
     }
 
-    private final Projects projects = new Projects();
+    private final Projects projects;
     private final Map<String, Command> commands = new LinkedHashMap<>();
     private final BufferedReader in;
     private final PrintWriter out;
     private final ReportPrinter printer;
 
     public Application(BufferedReader in, PrintWriter out, Clock clock) {
+        this.projects = new Projects(clock);
         this.in = in;
         this.out = out;
         this.printer = new ReportPrinter(out);

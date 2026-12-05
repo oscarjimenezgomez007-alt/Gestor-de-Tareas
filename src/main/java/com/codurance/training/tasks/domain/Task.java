@@ -5,12 +5,14 @@ import java.util.Optional;
 final class Task {
     private final TaskId id;
     private final Description description;
+    private final Day createdOn;
     private boolean done;
     private Optional<Day> deadline = Optional.empty();
 
-    Task(TaskId id, Description description) {
+    Task(TaskId id, Description description, Day createdOn) {
         this.id = id;
         this.description = description;
+        this.createdOn = createdOn;
         this.done = false;
     }
 

@@ -48,6 +48,7 @@ final class ReportPrinter {
         out.println("  add task <project name> <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
+        out.println("  today");
         out.println("  deadline <task ID> <yyyy-MM-dd>");
         out.println();
     }

@@ -43,6 +43,14 @@ public final class Projects {
         return new Report(groups);
     }
 
+    Report pendingDueOn(Day day) {
+        List<ReportGroup> groups = new ArrayList<>();
+        for (Project project : projects.values()) {
+            project.pendingDueOnGroup(day).ifPresent(groups::add);
+        }
+        return new Report(groups);
+    }
+
     private Project projectNamed(ProjectName name) {
         Project project = projects.get(name);
         if (project == null) {

@@ -1,5 +1,8 @@
 package com.codurance.training.tasks.domain;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.Test;
 
@@ -73,6 +76,25 @@ public final class ProjectsTest {
         projects.deadline(new TaskId("1"), new Day("2026-12-24"));
 
         assertEquals("2026-12-24", onlyTask().deadline());
+    }
+
+    @Test
+    public void todayViewSelectsPendingTasksDueOnTheClockDay() {
+        projects.addProject(new ProjectName("p"));
+        projects.addTask(new ProjectName("p"), new Description("due"));
+        projects.addTask(new ProjectName("p"), new Description("done"));
+        projects.addTask(new ProjectName("p"), new Description("later"));
+        projects.deadline(new TaskId("1"), new Day("2026-12-05"));
+        projects.deadline(new TaskId("2"), new Day("2026-12-05"));
+        projects.deadline(new TaskId("3"), new Day("2026-12-06"));
+        projects.check(new TaskId("2"));
+
+        Clock clock = Clock.fixed(Instant.parse("2026-12-05T08:00:00Z"), ZoneOffset.UTC);
+        List<ReportGroup> groups = projects.view(new TodayView(clock)).groups();
+
+        assertEquals(1, groups.size());
+        assertEquals(1, groups.get(0).tasks().size());
+        assertEquals("1", groups.get(0).tasks().get(0).id());
     }
 
     private TaskRecord onlyTask() {

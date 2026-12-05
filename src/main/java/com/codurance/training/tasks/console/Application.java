@@ -7,6 +7,7 @@ import com.codurance.training.tasks.domain.DomainError;
 import com.codurance.training.tasks.domain.ProjectName;
 import com.codurance.training.tasks.domain.Projects;
 import com.codurance.training.tasks.domain.TaskId;
+import com.codurance.training.tasks.domain.TodayView;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -35,6 +36,7 @@ public final class Application {
         commands.put("add", this::add);
         commands.put("check", arguments -> projects.check(new TaskId(arguments)));
         commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));
+        commands.put("today", arguments -> printer.print(projects.view(new TodayView(clock))));
         commands.put("deadline", this::deadline);
         commands.put("help", arguments -> printer.printHelp());
     }

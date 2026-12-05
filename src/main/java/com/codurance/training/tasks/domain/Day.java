@@ -11,6 +11,10 @@ public final class Day implements Comparable<Day> {
         this.date = parse(isoDate);
     }
 
+    public static Day today(Clock clock) {
+        return new Day(LocalDate.now(clock));
+    }
+
     private Day(LocalDate date) {
         this.date = date;
     }

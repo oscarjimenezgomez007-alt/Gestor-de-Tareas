@@ -30,6 +30,10 @@ final class Task {
         return id.equals(candidate) ? Optional.of(this) : Optional.<Task>empty();
     }
 
+    Optional<Task> pendingDueOn(Day day) {
+        return !done && deadline.filter(day::equals).isPresent() ? Optional.of(this) : Optional.<Task>empty();
+    }
+
     TaskRecord toRecord() {
         return new TaskRecord(id.toString(), description.toString(), done, deadline.map(Day::toString).orElse(""));
     }

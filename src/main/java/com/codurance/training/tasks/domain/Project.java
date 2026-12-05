@@ -18,6 +18,10 @@ final class Project {
         return tasks.find(id);
     }
 
+    Optional<ReportGroup> pendingDueOnGroup(Day day) {
+        return tasks.pendingDueOn(day).toNonEmptyGroup(name);
+    }
+
     ReportGroup toGroup() {
         return tasks.toGroup(name);
     }

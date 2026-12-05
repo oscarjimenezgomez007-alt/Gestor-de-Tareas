@@ -21,6 +21,18 @@ final class Tasks {
         return Optional.empty();
     }
 
+    Tasks pendingDueOn(Day day) {
+        Tasks matching = new Tasks();
+        for (Task task : items) {
+            task.pendingDueOn(day).ifPresent(matching::add);
+        }
+        return matching;
+    }
+
+    Optional<ReportGroup> toNonEmptyGroup(Object title) {
+        return items.isEmpty() ? Optional.<ReportGroup>empty() : Optional.of(toGroup(title));
+    }
+
     ReportGroup toGroup(Object title) {
         List<TaskRecord> records = new ArrayList<>();
         for (Task task : items) {

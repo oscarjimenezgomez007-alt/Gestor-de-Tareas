@@ -1,0 +1,91 @@
+package com.codurance.training.tasks.console;
+
+import com.codurance.training.tasks.domain.Description;
+import com.codurance.training.tasks.domain.DomainError;
+import com.codurance.training.tasks.domain.ProjectName;
+import com.codurance.training.tasks.domain.Projects;
+import com.codurance.training.tasks.domain.TaskId;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class Application {
+    private static final String QUIT = "quit";
+
+    private interface Command {
+        void execute(String arguments);
+    }
+
+    private final Projects projects = new Projects();
+    private final Map<String, Command> commands = new LinkedHashMap<>();
+    private final BufferedReader in;
+    private final PrintWriter out;
+    private final ReportPrinter printer;
+
+    public Application(BufferedReader in, PrintWriter out) {
+        this.in = in;
+        this.out = out;
+        this.printer = new ReportPrinter(out);
+        commands.put("show", arguments -> printer.print(projects.byProject()));
+        commands.put("add", this::add);
+        commands.put("check", arguments -> projects.check(new TaskId(arguments)));
+        commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));
+        commands.put("help", arguments -> printer.printHelp());
+    }
+
+    public void run() {
+        while (true) {
+            out.print("> ");
+            out.flush();
+            String line = readLine();
+            if (line == null || line.equals(QUIT)) {
+                break;
+            }
+            execute(line);
+        }
+        out.flush();
+    }
+
+    private String readLine() {
+        try {
+            return in.readLine();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void execute(String line) {
+        String[] parts = split(line, 2);
+        Command command = commands.get(parts[0]);
+        if (command == null) {
+            printer.printUnknownCommand(parts[0]);
+            return;
+        }
+        try {
+            command.execute(parts[1]);
+        } catch (DomainError error) {
+            printer.print(error.toRecord());
+        }
+    }
+
+    private void add(String arguments) {
+        String[] parts = split(arguments, 2);
+        if (parts[0].equals("project")) {
+            projects.addProject(new ProjectName(parts[1]));
+        } else if (parts[0].equals("task")) {
+            String[] projectTask = split(parts[1], 2);
+            projects.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
+        }
+    }
+
+    private static String[] split(String text, int count) {
+        String[] raw = text.split(" ", count);
+        String[] parts = new String[count];
+        for (int i = 0; i < count; i++) {
+            parts[i] = i < raw.length ? raw[i] : "";
+        }
+        return parts;
+    }
+}

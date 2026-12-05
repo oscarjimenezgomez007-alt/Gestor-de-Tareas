@@ -1,0 +1,50 @@
+package com.codurance.training.tasks.console;
+
+import com.codurance.training.tasks.domain.ErrorRecord;
+import com.codurance.training.tasks.domain.Report;
+import com.codurance.training.tasks.domain.ReportGroup;
+import com.codurance.training.tasks.domain.TaskRecord;
+import java.io.PrintWriter;
+
+final class ReportPrinter {
+    private final PrintWriter out;
+
+    ReportPrinter(PrintWriter out) {
+        this.out = out;
+    }
+
+    void print(Report report) {
+        for (ReportGroup group : report.groups()) {
+            out.println(group.title());
+            for (TaskRecord task : group.tasks()) {
+                out.printf("    [%c] %s: %s%n", task.done() ? 'x' : ' ', task.id(), task.description());
+            }
+            out.println();
+        }
+    }
+
+    void print(ErrorRecord error) {
+        switch (error.kind()) {
+            case UNKNOWN_PROJECT:
+                out.printf("Could not find a project with the name \"%s\".%n", error.offendingValue());
+                break;
+            case UNKNOWN_TASK:
+                out.printf("Could not find a task with an ID of %s.%n", error.offendingValue());
+                break;
+        }
+    }
+
+    void printHelp() {
+        out.println("Commands:");
+        out.println("  show");
+        out.println("  add project <project name>");
+        out.println("  add task <project name> <task description>");
+        out.println("  check <task ID>");
+        out.println("  uncheck <task ID>");
+        out.println();
+    }
+
+    void printUnknownCommand(String command) {
+        out.printf("I don't know what the command \"%s\" is.%n", command);
+    }
+}

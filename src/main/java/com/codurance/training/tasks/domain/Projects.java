@@ -1,0 +1,59 @@
+package com.codurance.training.tasks.domain;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+public final class Projects {
+    private final Map<ProjectName, Project> projects = new LinkedHashMap<>();
+    private long lastId = 0;
+
+    public void addProject(ProjectName name) {
+        projects.put(name, new Project(name));
+    }
+
+    public void addTask(ProjectName projectName, Description description) {
+        Project project = projectNamed(projectName);
+        project.add(new Task(nextId(), description));
+    }
+
+    public void check(TaskId id) {
+        taskIdentifiedBy(id).check();
+    }
+
+    public void uncheck(TaskId id) {
+        taskIdentifiedBy(id).uncheck();
+    }
+
+    public Report byProject() {
+        List<ReportGroup> groups = new ArrayList<>();
+        for (Project project : projects.values()) {
+            groups.add(project.toGroup());
+        }
+        return new Report(groups);
+    }
+
+    private Project projectNamed(ProjectName name) {
+        Project project = projects.get(name);
+        if (project == null) {
+            throw new DomainError(ErrorKind.UNKNOWN_PROJECT, name);
+        }
+        return project;
+    }
+
+    private Task taskIdentifiedBy(TaskId id) {
+        for (Project project : projects.values()) {
+            Optional<Task> found = project.find(id);
+            if (found.isPresent()) {
+                return found.get();
+            }
+        }
+        throw new DomainError(ErrorKind.UNKNOWN_TASK, id);
+    }
+
+    private TaskId nextId() {
+        return new TaskId(String.valueOf(++lastId));
+    }
+}

@@ -1,0 +1,24 @@
+package com.codurance.training.tasks.domain;
+
+import java.util.Optional;
+
+final class Project {
+    private final ProjectName name;
+    private final Tasks tasks = new Tasks();
+
+    Project(ProjectName name) {
+        this.name = name;
+    }
+
+    void add(Task task) {
+        tasks.add(task);
+    }
+
+    Optional<Task> find(TaskId id) {
+        return tasks.find(id);
+    }
+
+    ReportGroup toGroup() {
+        return tasks.toGroup(name);
+    }
+}

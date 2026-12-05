@@ -39,6 +39,16 @@ public final class Projects {
         taskIdentifiedBy(id).deadline(day);
     }
 
+    public void delete(TaskId id) {
+        for (Project project : projects.values()) {
+            if (project.find(id).isPresent()) {
+                project.remove(id);
+                return;
+            }
+        }
+        throw new DomainError(ErrorKind.UNKNOWN_TASK, id);
+    }
+
     public Report view(TaskView view) {
         return view.arrange(this);
     }

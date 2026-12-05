@@ -14,6 +14,10 @@ final class Project {
         tasks.add(task);
     }
 
+    void remove(TaskId id) {
+        tasks.remove(id);
+    }
+
     Optional<Task> find(TaskId id) {
         return tasks.find(id);
     }

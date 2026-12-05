@@ -37,6 +37,7 @@ public final class Application {
         commands.put("add", this::add);
         commands.put("check", arguments -> projects.check(new TaskId(arguments)));
         commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));
+        commands.put("delete", arguments -> projects.delete(new TaskId(arguments)));
         commands.put("today", arguments -> printer.print(projects.view(new TodayView(clock))));
         commands.put("deadline", this::deadline);
         commands.put("help", arguments -> printer.printHelp());

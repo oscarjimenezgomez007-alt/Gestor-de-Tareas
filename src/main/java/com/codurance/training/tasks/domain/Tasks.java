@@ -11,6 +11,10 @@ final class Tasks {
         items.add(task);
     }
 
+    void remove(TaskId id) {
+        items.removeIf(task -> task.identifiedBy(id).isPresent());
+    }
+
     Optional<Task> find(TaskId id) {
         for (Task task : items) {
             Optional<Task> match = task.identifiedBy(id);

@@ -118,6 +118,29 @@ public final class ProjectsTest {
         assertEquals("2", projects.view(new ByProjectView()).groups().get(0).tasks().get(1).id());
     }
 
+    @Test
+    public void deletesATaskFromItsProject() {
+        projects.addProject(new ProjectName("p"));
+        projects.addTask(new ProjectName("p"), new Description("one"));
+        projects.addTask(new ProjectName("p"), new Description("two"));
+
+        projects.delete(new TaskId("1"));
+
+        List<TaskRecord> remaining = projects.view(new ByProjectView()).groups().get(0).tasks();
+        assertEquals(1, remaining.size());
+        assertEquals("2", remaining.get(0).id());
+    }
+
+    @Test
+    public void deletingAnUnknownTaskFails() {
+        try {
+            projects.delete(new TaskId("1"));
+            fail();
+        } catch (DomainError expected) {
+            assertEquals(ErrorKind.UNKNOWN_TASK, expected.toRecord().kind());
+        }
+    }
+
     private TaskRecord onlyTask() {
         return projects.view(new ByProjectView()).groups().get(0).tasks().get(0);
     }

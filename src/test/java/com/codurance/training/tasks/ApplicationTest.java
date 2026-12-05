@@ -92,6 +92,7 @@ public final class ApplicationTest {
                         "  add task <project name> [--id <task ID>] <task description>",
                         "  check <task ID>",
                         "  uncheck <task ID>",
+                        "  delete <task ID>",
                         "  today",
                         "  deadline <task ID> <yyyy-MM-dd>",
                         ""),
@@ -196,6 +197,37 @@ public final class ApplicationTest {
         assertEquals(
                 output("A task with the ID \"a1\" already exists."),
                 run("add project p", "add task p --id a1 one", "add task p --id a1 two"));
+    }
+
+    @Test
+    public void deletesATaskPermanently() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [ ] 2: Destroy all humans.",
+                        "",
+                        "Could not find a task with an ID of 1."),
+                run(
+                        "add project secrets",
+                        "add task secrets Eat more donuts.",
+                        "add task secrets Destroy all humans.",
+                        "delete 1",
+                        "show",
+                        "check 1"));
+    }
+
+    @Test
+    public void reportsUnknownTaskWhenDeleting() {
+        assertEquals(
+                output("Could not find a task with an ID of 4."),
+                run("delete 4"));
+    }
+
+    @Test
+    public void deletedCustomIdsCanBeReused() {
+        assertEquals(
+                output("p", "    [ ] a: again", ""),
+                run("add project p", "add task p --id a first", "delete a", "add task p --id a again", "show"));
     }
 
     private static String run(String... commands) {

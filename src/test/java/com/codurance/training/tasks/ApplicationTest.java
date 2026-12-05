@@ -89,8 +89,37 @@ public final class ApplicationTest {
                         "  add task <project name> <task description>",
                         "  check <task ID>",
                         "  uncheck <task ID>",
+                        "  deadline <task ID> <yyyy-MM-dd>",
                         ""),
                 run("help"));
+    }
+
+    @Test
+    public void assignsADeadlineToAnExistingTask() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts. (deadline: 2026-12-24)",
+                        ""),
+                run(
+                        "add project secrets",
+                        "add task secrets Eat more donuts.",
+                        "deadline 1 2026-12-24",
+                        "show"));
+    }
+
+    @Test
+    public void reportsUnknownTaskWhenAssigningADeadline() {
+        assertEquals(
+                output("Could not find a task with an ID of 3."),
+                run("deadline 3 2026-12-24"));
+    }
+
+    @Test
+    public void rejectsMalformedDeadlines() {
+        assertEquals(
+                output("Invalid date \"tomorrow\". Use the format yyyy-MM-dd."),
+                run("add project p", "add task p x", "deadline 1 tomorrow"));
     }
 
     private static String run(String... commands) {

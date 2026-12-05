@@ -89,7 +89,7 @@ public final class ApplicationTest {
                         "Commands:",
                         "  show",
                         "  add project <project name>",
-                        "  add task <project name> <task description>",
+                        "  add task <project name> [--id <task ID>] <task description>",
                         "  check <task ID>",
                         "  uncheck <task ID>",
                         "  today",
@@ -155,6 +155,47 @@ public final class ApplicationTest {
     @Test
     public void todayShowsNothingWhenNoTaskIsDue() {
         assertEquals(output(), run("add project p", "add task p x", "today"));
+    }
+
+    @Test
+    public void tasksCanHaveCustomAlphanumericIds() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [x] donut1: Eat more donuts.",
+                        "    [ ] 1: Destroy all humans.",
+                        ""),
+                run(
+                        "add project secrets",
+                        "add task secrets --id donut1 Eat more donuts.",
+                        "add task secrets Destroy all humans.",
+                        "check donut1",
+                        "show"));
+    }
+
+    @Test
+    public void generatedIdsSkipCustomIdsAlreadyInUse() {
+        assertEquals(
+                output(
+                        "p",
+                        "    [ ] 1: custom",
+                        "    [ ] 2: generated",
+                        ""),
+                run("add project p", "add task p --id 1 custom", "add task p generated", "show"));
+    }
+
+    @Test
+    public void rejectsIdsWithSpecialCharacters() {
+        assertEquals(
+                output("Invalid ID \"bad-id\". Only letters and digits are allowed."),
+                run("add project p", "add task p --id bad-id something"));
+    }
+
+    @Test
+    public void rejectsDuplicatedIds() {
+        assertEquals(
+                output("A task with the ID \"a1\" already exists."),
+                run("add project p", "add task p --id a1 one", "add task p --id a1 two"));
     }
 
     private static String run(String... commands) {

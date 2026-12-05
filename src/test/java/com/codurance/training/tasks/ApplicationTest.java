@@ -16,7 +16,7 @@ public final class ApplicationTest {
 
     @Test
     public void showsEmptyListWhenNothingWasAdded() {
-        assertEquals(output(), run("show"));
+        assertEquals(output(), run("view by project"));
     }
 
     @Test
@@ -36,7 +36,7 @@ public final class ApplicationTest {
                         "add task secrets Destroy all humans.",
                         "add project training",
                         "add task training Four Elements of Simple Design",
-                        "show"));
+                        "view by project"));
     }
 
     @Test
@@ -56,9 +56,9 @@ public final class ApplicationTest {
                         "add task secrets Eat more donuts.",
                         "add task secrets Destroy all humans.",
                         "check 1",
-                        "show",
+                        "view by project",
                         "uncheck 1",
-                        "show"));
+                        "view by project"));
     }
 
     @Test
@@ -76,6 +76,20 @@ public final class ApplicationTest {
     }
 
     @Test
+    public void oldShowCommandWasReplacedByViewByProject() {
+        assertEquals(
+                output("I don't know what the command \"show\" is."),
+                run("show"));
+    }
+
+    @Test
+    public void reportsUnknownView() {
+        assertEquals(
+                output("I don't know what the view \"by colour\" is. Use: view by project|date|deadline."),
+                run("view by colour"));
+    }
+
+    @Test
     public void reportsUnknownCommand() {
         assertEquals(
                 output("I don't know what the command \"dance\" is."),
@@ -87,7 +101,9 @@ public final class ApplicationTest {
         assertEquals(
                 output(
                         "Commands:",
-                        "  show",
+                        "  view by project",
+                        "  view by date",
+                        "  view by deadline",
                         "  add project <project name>",
                         "  add task <project name> [--id <task ID>] <task description>",
                         "  check <task ID>",
@@ -110,7 +126,7 @@ public final class ApplicationTest {
                         "add project secrets",
                         "add task secrets Eat more donuts.",
                         "deadline 1 2026-12-24",
-                        "show"));
+                        "view by project"));
     }
 
     @Test
@@ -171,7 +187,7 @@ public final class ApplicationTest {
                         "add task secrets --id donut1 Eat more donuts.",
                         "add task secrets Destroy all humans.",
                         "check donut1",
-                        "show"));
+                        "view by project"));
     }
 
     @Test
@@ -182,7 +198,7 @@ public final class ApplicationTest {
                         "    [ ] 1: custom",
                         "    [ ] 2: generated",
                         ""),
-                run("add project p", "add task p --id 1 custom", "add task p generated", "show"));
+                run("add project p", "add task p --id 1 custom", "add task p generated", "view by project"));
     }
 
     @Test
@@ -212,7 +228,7 @@ public final class ApplicationTest {
                         "add task secrets Eat more donuts.",
                         "add task secrets Destroy all humans.",
                         "delete 1",
-                        "show",
+                        "view by project",
                         "check 1"));
     }
 
@@ -227,7 +243,41 @@ public final class ApplicationTest {
     public void deletedCustomIdsCanBeReused() {
         assertEquals(
                 output("p", "    [ ] a: again", ""),
-                run("add project p", "add task p --id a first", "delete a", "add task p --id a again", "show"));
+                run("add project p", "add task p --id a first", "delete a", "add task p --id a again", "view by project"));
+    }
+
+    @Test
+    public void viewByDateGroupsTasksByCreationDay() {
+        assertEquals(
+                output(
+                        "2026-12-05",
+                        "    [ ] 1: one",
+                        "    [ ] 2: two",
+                        ""),
+                run("add project a", "add project b", "add task a one", "add task b two", "view by date"));
+    }
+
+    @Test
+    public void viewByDeadlineOrdersTasksAndGroupsUndatedOnes() {
+        assertEquals(
+                output(
+                        "2026-12-07",
+                        "    [ ] 2: sooner (deadline: 2026-12-07)",
+                        "",
+                        "2026-12-20",
+                        "    [ ] 1: later (deadline: 2026-12-20)",
+                        "",
+                        "No deadline",
+                        "    [ ] 3: whenever",
+                        ""),
+                run(
+                        "add project p",
+                        "add task p later",
+                        "add task p sooner",
+                        "add task p whenever",
+                        "deadline 1 2026-12-20",
+                        "deadline 2 2026-12-07",
+                        "view by deadline"));
     }
 
     private static String run(String... commands) {

@@ -35,6 +35,12 @@ final class ReportPrinter {
             case INVALID_DATE:
                 out.printf("Invalid date \"%s\". Use the format yyyy-MM-dd.%n", error.offendingValue());
                 break;
+            case INVALID_ID:
+                out.printf("Invalid ID \"%s\". Only letters and digits are allowed.%n", error.offendingValue());
+                break;
+            case DUPLICATE_ID:
+                out.printf("A task with the ID \"%s\" already exists.%n", error.offendingValue());
+                break;
             case UNKNOWN_TASK:
                 out.printf("Could not find a task with an ID of %s.%n", error.offendingValue());
                 break;
@@ -45,7 +51,7 @@ final class ReportPrinter {
         out.println("Commands:");
         out.println("  show");
         out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
+        out.println("  add task <project name> [--id <task ID>] <task description>");
         out.println("  check <task ID>");
         out.println("  uncheck <task ID>");
         out.println("  today");

@@ -17,6 +17,7 @@ import java.util.Map;
 
 public final class Application {
     private static final String QUIT = "quit";
+    private static final String ID_OPTION = "--id";
 
     private interface Command {
         void execute(String arguments);
@@ -82,7 +83,16 @@ public final class Application {
             projects.addProject(new ProjectName(parts[1]));
         } else if (parts[0].equals("task")) {
             String[] projectTask = split(parts[1], 2);
-            projects.addTask(new ProjectName(projectTask[0]), new Description(projectTask[1]));
+            addTask(new ProjectName(projectTask[0]), projectTask[1]);
+        }
+    }
+
+    private void addTask(ProjectName project, String descriptionOrCustomId) {
+        if (descriptionOrCustomId.startsWith(ID_OPTION + " ")) {
+            String[] idDescription = split(descriptionOrCustomId.substring(ID_OPTION.length() + 1), 2);
+            projects.addTask(project, new TaskId(idDescription[0]), new Description(idDescription[1]));
+        } else {
+            projects.addTask(project, new Description(descriptionOrCustomId));
         }
     }
 

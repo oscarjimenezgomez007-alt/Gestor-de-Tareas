@@ -16,7 +16,15 @@ public final class Projects {
 
     public void addTask(ProjectName projectName, Description description) {
         Project project = projectNamed(projectName);
-        project.add(new Task(nextId(), description));
+        project.add(new Task(nextFreeId(), description));
+    }
+
+    public void addTask(ProjectName projectName, TaskId id, Description description) {
+        Project project = projectNamed(projectName);
+        if (find(id).isPresent()) {
+            throw new DomainError(ErrorKind.DUPLICATE_ID, id);
+        }
+        project.add(new Task(id, description));
     }
 
     public void check(TaskId id) {
@@ -60,16 +68,24 @@ public final class Projects {
     }
 
     private Task taskIdentifiedBy(TaskId id) {
+        return find(id).orElseThrow(() -> new DomainError(ErrorKind.UNKNOWN_TASK, id));
+    }
+
+    private Optional<Task> find(TaskId id) {
         for (Project project : projects.values()) {
             Optional<Task> found = project.find(id);
             if (found.isPresent()) {
-                return found.get();
+                return found;
             }
         }
-        throw new DomainError(ErrorKind.UNKNOWN_TASK, id);
+        return Optional.empty();
     }
 
-    private TaskId nextId() {
-        return new TaskId(String.valueOf(++lastId));
+    private TaskId nextFreeId() {
+        TaskId candidate;
+        do {
+            candidate = new TaskId(String.valueOf(++lastId));
+        } while (find(candidate).isPresent());
+        return candidate;
     }
 }

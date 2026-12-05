@@ -97,6 +97,27 @@ public final class ProjectsTest {
         assertEquals("1", groups.get(0).tasks().get(0).id());
     }
 
+    @Test
+    public void rejectsDuplicatedCustomIds() {
+        projects.addProject(new ProjectName("p"));
+        projects.addTask(new ProjectName("p"), new TaskId("a"), new Description("one"));
+        try {
+            projects.addTask(new ProjectName("p"), new TaskId("a"), new Description("two"));
+            fail();
+        } catch (DomainError expected) {
+            assertEquals(ErrorKind.DUPLICATE_ID, expected.toRecord().kind());
+        }
+    }
+
+    @Test
+    public void generatedIdsSkipCustomIds() {
+        projects.addProject(new ProjectName("p"));
+        projects.addTask(new ProjectName("p"), new TaskId("1"), new Description("custom"));
+        projects.addTask(new ProjectName("p"), new Description("generated"));
+
+        assertEquals("2", projects.view(new ByProjectView()).groups().get(0).tasks().get(1).id());
+    }
+
     private TaskRecord onlyTask() {
         return projects.view(new ByProjectView()).groups().get(0).tasks().get(0);
     }

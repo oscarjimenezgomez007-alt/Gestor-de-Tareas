@@ -4,6 +4,9 @@ import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
@@ -129,7 +132,8 @@ public final class ApplicationTest {
         }
         input.append("quit").append(lineSeparator());
         StringWriter written = new StringWriter();
-        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(written)).run();
+        Clock clock = Clock.fixed(Instant.parse("2026-12-05T10:00:00Z"), ZoneOffset.UTC);
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(written), clock).run();
         return written.toString().replaceAll("(?m)^(> )+", "");
     }
 

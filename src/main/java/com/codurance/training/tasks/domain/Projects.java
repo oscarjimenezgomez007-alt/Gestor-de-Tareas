@@ -31,7 +31,11 @@ public final class Projects {
         taskIdentifiedBy(id).deadline(day);
     }
 
-    public Report byProject() {
+    public Report view(TaskView view) {
+        return view.arrange(this);
+    }
+
+    Report groupedByProject() {
         List<ReportGroup> groups = new ArrayList<>();
         for (Project project : projects.values()) {
             groups.add(project.toGroup());

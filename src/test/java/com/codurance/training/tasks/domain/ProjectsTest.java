@@ -11,7 +11,7 @@ public final class ProjectsTest {
 
     @Test
     public void startsWithoutProjects() {
-        assertEquals(0, projects.byProject().groups().size());
+        assertEquals(0, projects.view(new ByProjectView()).groups().size());
     }
 
     @Test
@@ -21,7 +21,7 @@ public final class ProjectsTest {
         projects.addTask(new ProjectName("a"), new Description("first"));
         projects.addTask(new ProjectName("b"), new Description("second"));
 
-        List<ReportGroup> groups = projects.byProject().groups();
+        List<ReportGroup> groups = projects.view(new ByProjectView()).groups();
 
         assertEquals("b", groups.get(0).title());
         assertEquals("2", groups.get(0).tasks().get(0).id());
@@ -76,6 +76,6 @@ public final class ProjectsTest {
     }
 
     private TaskRecord onlyTask() {
-        return projects.byProject().groups().get(0).tasks().get(0);
+        return projects.view(new ByProjectView()).groups().get(0).tasks().get(0);
     }
 }

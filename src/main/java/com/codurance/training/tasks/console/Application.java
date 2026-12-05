@@ -1,5 +1,6 @@
 package com.codurance.training.tasks.console;
 
+import com.codurance.training.tasks.domain.ByProjectView;
 import com.codurance.training.tasks.domain.Day;
 import com.codurance.training.tasks.domain.Description;
 import com.codurance.training.tasks.domain.DomainError;
@@ -9,6 +10,7 @@ import com.codurance.training.tasks.domain.TaskId;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -25,11 +27,11 @@ public final class Application {
     private final PrintWriter out;
     private final ReportPrinter printer;
 
-    public Application(BufferedReader in, PrintWriter out) {
+    public Application(BufferedReader in, PrintWriter out, Clock clock) {
         this.in = in;
         this.out = out;
         this.printer = new ReportPrinter(out);
-        commands.put("show", arguments -> printer.print(projects.byProject()));
+        commands.put("show", arguments -> printer.print(projects.view(new ByProjectView())));
         commands.put("add", this::add);
         commands.put("check", arguments -> projects.check(new TaskId(arguments)));
         commands.put("uncheck", arguments -> projects.uncheck(new TaskId(arguments)));

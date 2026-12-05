@@ -1,18 +1,114 @@
 package com.codurance.training.tasks;
 
 import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.PrintWriter;
-import org.junit.After;
-import org.junit.Before;
+import java.io.StringReader;
+import java.io.StringWriter;
 import org.junit.Test;
 
 import static java.lang.System.lineSeparator;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
+import static org.junit.Assert.assertEquals;
 
 public final class ApplicationTest {
+
+    @Test
+    public void showsEmptyListWhenNothingWasAdded() {
+        assertEquals(output(), run("show"));
+    }
+
+    @Test
+    public void showsProjectsWithTheirTasks() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [ ] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        "",
+                        "training",
+                        "    [ ] 3: Four Elements of Simple Design",
+                        ""),
+                run(
+                        "add project secrets",
+                        "add task secrets Eat more donuts.",
+                        "add task secrets Destroy all humans.",
+                        "add project training",
+                        "add task training Four Elements of Simple Design",
+                        "show"));
+    }
+
+    @Test
+    public void checksAndUnchecksTasks() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [x] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        "",
+                        "secrets",
+                        "    [ ] 1: Eat more donuts.",
+                        "    [ ] 2: Destroy all humans.",
+                        ""),
+                run(
+                        "add project secrets",
+                        "add task secrets Eat more donuts.",
+                        "add task secrets Destroy all humans.",
+                        "check 1",
+                        "show",
+                        "uncheck 1",
+                        "show"));
+    }
+
+    @Test
+    public void reportsUnknownProject() {
+        assertEquals(
+                output("Could not find a project with the name \"nope\"."),
+                run("add task nope Something"));
+    }
+
+    @Test
+    public void reportsUnknownTaskWhenChecking() {
+        assertEquals(
+                output("Could not find a task with an ID of 7."),
+                run("check 7"));
+    }
+
+    @Test
+    public void reportsUnknownCommand() {
+        assertEquals(
+                output("I don't know what the command \"dance\" is."),
+                run("dance"));
+    }
+
+    @Test
+    public void printsHelp() {
+        assertEquals(
+                output(
+                        "Commands:",
+                        "  show",
+                        "  add project <project name>",
+                        "  add task <project name> <task description>",
+                        "  check <task ID>",
+                        "  uncheck <task ID>",
+                        ""),
+                run("help"));
+    }
+
+    private static String run(String... commands) {
+        StringBuilder input = new StringBuilder();
+        for (String command : commands) {
+            input.append(command).append(lineSeparator());
+        }
+        input.append("quit").append(lineSeparator());
+        StringWriter written = new StringWriter();
+        new TaskList(new BufferedReader(new StringReader(input.toString())), new PrintWriter(written)).run();
+        return written.toString().replaceAll("(?m)^(> )+", "");
+    }
+
+    private static String output(String... lines) {
+        StringBuilder expected = new StringBuilder();
+        for (String line : lines) {
+            expected.append(line).append(lineSeparator());
+        }
+        return expected.toString();
+    }
 }

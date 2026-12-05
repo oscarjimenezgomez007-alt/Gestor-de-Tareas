@@ -92,6 +92,7 @@ public final class ApplicationTest {
                         "  add task <project name> <task description>",
                         "  check <task ID>",
                         "  uncheck <task ID>",
+                        "  today",
                         "  deadline <task ID> <yyyy-MM-dd>",
                         ""),
                 run("help"));
@@ -123,6 +124,37 @@ public final class ApplicationTest {
         assertEquals(
                 output("Invalid date \"tomorrow\". Use the format yyyy-MM-dd."),
                 run("add project p", "add task p x", "deadline 1 tomorrow"));
+    }
+
+    @Test
+    public void todayListsOnlyPendingTasksDueToday() {
+        assertEquals(
+                output(
+                        "secrets",
+                        "    [ ] 1: Due today. (deadline: 2026-12-05)",
+                        "",
+                        "training",
+                        "    [ ] 5: Also today. (deadline: 2026-12-05)",
+                        ""),
+                run(
+                        "add project secrets",
+                        "add task secrets Due today.",
+                        "add task secrets Due tomorrow.",
+                        "add task secrets Done today.",
+                        "add task secrets No deadline.",
+                        "add project training",
+                        "add task training Also today.",
+                        "deadline 1 2026-12-05",
+                        "deadline 2 2026-12-06",
+                        "deadline 3 2026-12-05",
+                        "check 3",
+                        "deadline 5 2026-12-05",
+                        "today"));
+    }
+
+    @Test
+    public void todayShowsNothingWhenNoTaskIsDue() {
+        assertEquals(output(), run("add project p", "add task p x", "today"));
     }
 
     private static String run(String... commands) {

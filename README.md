@@ -1,6 +1,30 @@
-# Task List
+# Gestor de Tareas
 
-Aplicación de consola para gestionar tareas por proyecto, refactorizada para eliminar la obsesión por los tipos primitivos y ampliada con plazos, tareas del día, IDs personalizados, borrado y vistas.
+![tests](https://github.com/oscarjimenezgomez007-alt/Gestor-de-Tareas/actions/workflows/tests.yml/badge.svg)
+
+Aplicación de consola para gestionar tareas por proyecto, con plazos y vistas, refactorizada para eliminar la obsesión por los tipos primitivos.
+
+**Java 8 · Maven · JUnit 4**
+
+> Basado en la kata Task List de Codurance; el refactor y las nuevas funciones son míos.
+
+## Cómo ejecutarlo
+
+Necesitas JDK y Maven. En Windows, usa WSL o Git Bash.
+
+```bash
+git clone https://github.com/oscarjimenezgomez007-alt/Gestor-de-Tareas.git
+cd Gestor-de-Tareas
+./run
+```
+
+## Ejemplo
+
+```
+add project web
+add task web Crear login
+view by project
+```
 
 ## Comandos
 
